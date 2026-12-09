@@ -3,11 +3,13 @@ package com.example.mybookshelfcarlos.navigation
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-sealed class Routes : NavKey {
+sealed class Routes: NavKey {
+    @Serializable
+    data object Login:Routes()
 
     @Serializable
-    data object Login : Routes()
+    data class Home(val user:String):Routes()
 
     @Serializable
-    data class Home(val name: String) : Routes()
+    data object AddEdit:Routes()
 }

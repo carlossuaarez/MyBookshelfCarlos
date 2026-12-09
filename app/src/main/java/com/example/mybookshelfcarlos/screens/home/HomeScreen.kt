@@ -1,79 +1,47 @@
 package com.example.mybookshelfcarlos.screens.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.mybookshelfcarlos.R
-import com.example.mybookshelfcarlos.ui.theme.Main
-import com.example.mybookshelfcarlos.ui.theme.Secondary
-import com.example.mybookshelfcarlos.ui.theme.Background
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.navigation3.runtime.NavKey
+import com.example.mybookshelfcarlos.domain.model.getInitialBooks
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     name: String,
-    onBack: () -> Unit
+    onBack: () -> NavKey,
+    goToAddScreen: () -> Unit,
+    goToEditScreen: () -> Unit
 ) {
-
-    val userName = name.substringBefore('@')
-
-    Box(
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+    val contentIndex = rememberSaveable { mutableStateOf(0) }
+    val bookList = rememberSaveable { mutableStateOf(getInitialBooks()) }
+    val bookListFiltered = filterBookList(bookList.value, contentIndex.value)
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(Background)
-            .safeDrawingPadding()
-    ) {
-
-        Card(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(24.dp),
-            shape = RoundedCornerShape(20.dp),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            ),
-            colors = CardDefaults.cardColors(
-                containerColor = Main
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            HomeTopBar(
+                scrollBehavior = scrollBehavior,
+                user = getNameCleared(name),
+                onBack = onBack,
+                goToEditScreen = goToEditScreen
             )
-        ) {
-            Text(
-                modifier = Modifier.padding(
-                    horizontal = 32.dp,
-                    vertical = 28.dp
-                ),
-                text = "¡Bienvenido, $userName!",
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        IconButton(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 20.dp),
-            onClick = onBack
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_back),
-                contentDescription = "Volver atrás",
-                tint = Secondary
-            )
-        }
+        },
+        bottomBar = { HomeNavigationBar(contentIndex.value) { contentIndex.value = it } },
+        floatingActionButton = { HomeAddBookFAB(goToAddScreen) },
+        floatingActionButtonPosition = FabPosition.Start
+    ) { innerPadding ->
+        HomeContent(innerPadding, bookListFiltered)
     }
 }
