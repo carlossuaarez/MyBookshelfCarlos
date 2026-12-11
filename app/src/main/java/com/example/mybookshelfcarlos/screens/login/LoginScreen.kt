@@ -64,6 +64,7 @@ fun Logo(modifier: Modifier) {
 fun Body(loginViewModel: LoginViewModel, doLogin: (String) -> Unit) {
     val userName by loginViewModel.userName.observeAsState("")
     val password by loginViewModel.password.observeAsState("")
+    val isLoginEnable by loginViewModel.isLoginEnable.observeAsState(false)
     Column(modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally) {
         UserName(userName) { loginViewModel.onLoginChange(userName = it, password = password) }
@@ -71,7 +72,7 @@ fun Body(loginViewModel: LoginViewModel, doLogin: (String) -> Unit) {
         Row() {
             RegisterButton()
             Spacer(modifier = Modifier.width(24.dp))
-            LoginButton(userName, doLogin)
+            LoginButton(userName, doLogin, isLoginEnable)
         }
         HorizontalDivider(modifier = Modifier.padding(18.dp),
             thickness = 1.dp)

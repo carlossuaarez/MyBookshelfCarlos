@@ -4,6 +4,7 @@ import com.example.mybookshelfcarlos.R
 import com.example.mybookshelfcarlos.domain.model.Book
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -47,6 +48,7 @@ fun BookCard(book:Book) {
         context.resources.getIdentifier(book.cover,
             "drawable", context.packageName)
     }
+    Log.i("Cover", "resId = $resId, bookCover = ${book.cover}")
     Card(modifier = Modifier.padding(8.dp)
     ) {
         Image(painter = painterResource(resId),

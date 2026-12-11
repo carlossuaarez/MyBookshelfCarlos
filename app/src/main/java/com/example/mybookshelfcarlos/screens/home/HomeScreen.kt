@@ -7,12 +7,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.navigation3.runtime.NavKey
-import com.example.mybookshelfcarlos.domain.model.getInitialBooks
+//import com.example.mybookshelfcarlos.domain.model.getInitialBooks
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -20,11 +21,13 @@ fun HomeScreen(
     name: String,
     onBack: () -> NavKey,
     goToAddScreen: () -> Unit,
-    goToEditScreen: () -> Unit
+    goToEditScreen: () -> Unit,
+    homeViewModel: HomeViewModel
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val contentIndex = rememberSaveable { mutableStateOf(0) }
-    val bookList = rememberSaveable { mutableStateOf(getInitialBooks()) }
+    //val bookList = rememberSaveable { mutableStateOf(getInitialBooks()) }
+    val bookList = homeViewModel.bookList.observeAsState(listOf())
     val bookListFiltered = filterBookList(bookList.value, contentIndex.value)
     Scaffold(
         modifier = Modifier

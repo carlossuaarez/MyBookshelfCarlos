@@ -73,9 +73,10 @@ fun RegisterButton() {
 }
 
 @Composable
-fun LoginButton(userName:String, doLogin: (String) -> Unit) {
+fun LoginButton(userName: String, doLogin: (String) -> Unit, isLoginEnable: Boolean) {
     Button(modifier = Modifier.width(100.dp),
-        onClick = { doLogin(userName) }) {
+        onClick = { doLogin(userName) },
+        enabled = isLoginEnable) {
         Text("Login")
     }
 }
